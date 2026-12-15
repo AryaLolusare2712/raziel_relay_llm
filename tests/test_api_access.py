@@ -121,7 +121,7 @@ def test_authorized_query_preserves_pipeline(configured_server, monkeypatch):
     calls = []
     monkeypatch.setattr(server, "route_query", lambda message, tier: SimpleNamespace(
         complexity=SimpleNamespace(value="simple"),
-        use_gemini=False, use_gpt4o=True, use_claude=False, tier="free",
+        use_context=False, use_response=True, use_review=False, tier="free",
     ))
 
     def process(message, **kwargs):
@@ -141,5 +141,5 @@ def test_authorized_query_preserves_pipeline(configured_server, monkeypatch):
         assert result.json()["response"] == "synthetic answer"
         assert "cost_usd" not in result.json()
         assert calls == [("offline request", {
-            "skip_gemini": True, "skip_gpt4o": False, "skip_claude": True,
+            "skip_context": True, "skip_response": False, "skip_review": True,
         })]

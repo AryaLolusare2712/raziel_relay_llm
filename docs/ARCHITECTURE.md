@@ -5,7 +5,7 @@ LangGraph pipeline, how the router decides which stages run, and how
 responses are signed.
 
 > **Naming note.** The code still carries names from an earlier experimental
-> phase (`sefer_context`, `use_gemini`, `use_gpt4o`, `use_claude`, `claude_enhancement`).
+> phase (`sefer_context`, `claude_enhancement`).
 > These names no longer match what the code does. Every stage now runs on an
 > OpenAI-compatible free provider (Groq, OpenRouter, Gemini free tier or
 > Ollama) chosen in `.env`. This document uses the **stage names** (context,
@@ -166,15 +166,15 @@ returned and signed.
 
 ### Skip flags
 
-`process(user_input, skip_gemini, skip_gpt4o, skip_claude)` receives the
+`process(user_input, skip_context, skip_response, skip_review)` receives the
 router's decision as three booleans. They are applied for the duration of one
 call and restored in a `finally` block:
 
 | Flag | Effect |
 |---|---|
-| `skip_gemini` (context) | `_skip_context = True`: stage 1 writes the "skipped" placeholder |
-| `skip_gpt4o` (response) | `_skip_response = True`: stage 2 answers with the context model instead |
-| `skip_claude` (review) | `claude_available = False` temporarily: stage 3 passes through |
+| `skip_context` (context) | `_skip_context = True`: stage 1 writes the "skipped" placeholder |
+| `skip_response` (response) | `_skip_response = True`: stage 2 answers with the context model instead |
+| `skip_review` (review) | `claude_available = False` temporarily: stage 3 passes through |
 
 The nodes are never removed from the graph. Skipping means the node runs and
 exits early, so the graph shape is the same for every request.
@@ -245,7 +245,7 @@ a single greeting word such as `help` is `SIMPLE`.
 | `COMPLEX` | yes | yes | no | `premium` |
 | `MYSTICAL` | yes | yes | yes | `premium` |
 
-The columns map to the legacy fields `use_gemini`, `use_gpt4o` and `use_claude`.
+The columns map to the stage fields `use_context`, `use_response` and `use_review`.
 
 Two things worth knowing:
 

@@ -38,7 +38,7 @@ def test_detect_language_falls_back_when_unsure(text):
 def test_engineering_questions_reach_the_response_model(query):
     decision = route_query(query)
     assert decision.complexity in (QueryComplexity.MODERATE, QueryComplexity.COMPLEX)
-    assert decision.use_gpt4o is True
+    assert decision.use_response is True
 
 
 def test_cjk_sentences_are_not_counted_as_one_word():
@@ -91,7 +91,7 @@ def test_premium_runs_the_full_pipeline_even_for_simple_queries(local_server):
     with TestClient(server.app) as client:
         result = client.post("/ask", json={"message": "Hola", "tier": "premium"})
     assert result.status_code == 200, result.text
-    assert calls == [{"skip_gemini": False, "skip_gpt4o": False, "skip_claude": False}]
+    assert calls == [{"skip_context": False, "skip_response": False, "skip_review": False}]
     assert result.json()["tier_used"].startswith("Premium")
     assert "cost_usd" not in result.json()
 
@@ -101,4 +101,4 @@ def test_free_tier_keeps_router_decision(local_server):
     with TestClient(server.app) as client:
         result = client.post("/ask", json={"message": "Hola", "tier": "free"})
     assert result.status_code == 200, result.text
-    assert calls == [{"skip_gemini": False, "skip_gpt4o": True, "skip_claude": True}]
+    assert calls == [{"skip_context": False, "skip_response": True, "skip_review": True}]

@@ -35,9 +35,9 @@ class QueryComplexity(Enum):
 class RoutingDecision:
     """Decisión de enrutamiento"""
     complexity: QueryComplexity
-    use_gemini: bool
-    use_gpt4o: bool
-    use_claude: bool
+    use_context: bool
+    use_response: bool
+    use_review: bool
     tier: str  # "free" o "premium"
     reasoning: str
     keywords_found: list
@@ -202,9 +202,9 @@ class IntelligentRouter:
             # Consultas simples: Solo Gemini (rápido y gratis)
             return RoutingDecision(
                 complexity=complexity,
-                use_gemini=True,
-                use_gpt4o=False,
-                use_claude=force_claude,
+                use_context=True,
+                use_response=False,
+                use_review=force_claude,
                 tier="free",
                 reasoning="Simple query - Gemini only for speed and cost efficiency",
                 keywords_found=keywords
@@ -214,9 +214,9 @@ class IntelligentRouter:
             # Consultas moderadas: Gemini + GPT-4o
             return RoutingDecision(
                 complexity=complexity,
-                use_gemini=True,
-                use_gpt4o=True,
-                use_claude=force_claude,
+                use_context=True,
+                use_response=True,
+                use_review=force_claude,
                 tier=user_tier,
                 reasoning="Moderate complexity - Gemini context + GPT-4o response",
                 keywords_found=keywords
@@ -227,9 +227,9 @@ class IntelligentRouter:
             # GPT-4o es mejor para código que Claude
             return RoutingDecision(
                 complexity=complexity,
-                use_gemini=True,
-                use_gpt4o=True,
-                use_claude=force_claude,
+                use_context=True,
+                use_response=True,
+                use_review=force_claude,
                 tier="premium",  # Forzar premium para consultas complejas
                 reasoning="Complex/code query - Gemini context + GPT-4o (better for code)",
                 keywords_found=keywords
@@ -240,9 +240,9 @@ class IntelligentRouter:
             # Claude excels at philosophical and mystical content
             return RoutingDecision(
                 complexity=complexity,
-                use_gemini=True,
-                use_gpt4o=True,
-                use_claude=True,
+                use_context=True,
+                use_response=True,
+                use_review=True,
                 tier="premium",  # Forzar premium para contenido místico
                 reasoning="Mystical/Sefer Raziel query - Full tri-model for maximum depth",
                 keywords_found=keywords
@@ -251,9 +251,9 @@ class IntelligentRouter:
         # Fallback por seguridad
         return RoutingDecision(
             complexity=QueryComplexity.MODERATE,
-            use_gemini=True,
-            use_gpt4o=True,
-            use_claude=force_claude,
+            use_context=True,
+            use_response=True,
+            use_review=force_claude,
             tier=user_tier,
             reasoning="Fallback decision - default to Gemini + GPT-4o",
             keywords_found=keywords
@@ -290,9 +290,9 @@ class IntelligentRouter:
         # Crear nueva decisión con fallback
         new_decision = RoutingDecision(
             complexity=original_decision.complexity,
-            use_gemini=original_decision.use_gemini,
-            use_gpt4o=original_decision.use_gpt4o,
-            use_claude=original_decision.use_claude,
+            use_context=original_decision.use_context,
+            use_response=original_decision.use_response,
+            use_review=original_decision.use_review,
             tier=original_decision.tier,
             reasoning=original_decision.reasoning,
             keywords_found=original_decision.keywords_found
@@ -301,23 +301,23 @@ class IntelligentRouter:
         # Aplicar fallback según el modelo que falló
         if failed_model == "claude":
             # Si Claude falla, simplemente deshabilitarlo
-            new_decision.use_claude = False
+            new_decision.use_review = False
             new_decision.reasoning += " | Claude fallback: disabled due to error"
             logger.info("Fallback: Claude disabled, continuing with Gemini + GPT-4o")
         
         elif failed_model == "gemini":
             # Si Gemini falla, usar solo GPT-4o
-            new_decision.use_gemini = False
-            new_decision.use_gpt4o = True
+            new_decision.use_context = False
+            new_decision.use_response = True
             new_decision.tier = "premium"  # Forzar premium si usamos solo GPT-4o
             new_decision.reasoning += " | Gemini fallback: using GPT-4o only"
             logger.info("Fallback: Gemini failed, using GPT-4o as primary")
         
         elif failed_model == "gpt4o":
             # Si GPT-4o falla, intentar solo con Gemini
-            new_decision.use_gpt4o = False
-            new_decision.use_gemini = True
-            new_decision.use_claude = False
+            new_decision.use_response = False
+            new_decision.use_context = True
+            new_decision.use_review = False
             new_decision.tier = "free"  # Gemini es gratis
             new_decision.reasoning += " | GPT-4o fallback: using Gemini only"
             logger.info("Fallback: GPT-4o failed, using Gemini as primary")
@@ -353,11 +353,11 @@ class IntelligentRouter:
             str: Explicación legible
         """
         models_used = []
-        if decision.use_gemini:
+        if decision.use_context:
             models_used.append("Gemini")
-        if decision.use_gpt4o:
+        if decision.use_response:
             models_used.append("GPT-4o")
-        if decision.use_claude:
+        if decision.use_review:
             models_used.append("Claude")
         
         models_str = " + ".join(models_used) if models_used else "None"

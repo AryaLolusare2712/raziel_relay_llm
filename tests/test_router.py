@@ -24,7 +24,7 @@ CASES = [
 
 
 def models(decision):
-    return decision.use_gemini, decision.use_gpt4o, decision.use_claude
+    return decision.use_context, decision.use_response, decision.use_review
 
 
 @pytest.fixture

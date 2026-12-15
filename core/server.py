@@ -200,33 +200,33 @@ async def ask_raziel(query: QueryRequest):
     # model always writes the answer and the reviewer always checks it,
     # whatever complexity the router assigned.
     if query.tier == "premium":
-        routing_decision.use_gpt4o = True
-        routing_decision.use_claude = True
+        routing_decision.use_response = True
+        routing_decision.use_review = True
         routing_decision.tier = "premium"
 
     logger.info(f"Routing decision: {routing_decision.complexity.value} - "
-                f"Gemini={routing_decision.use_gemini}, "
-                f"GPT4o={routing_decision.use_gpt4o}, "
-                f"Claude={routing_decision.use_claude}")
+                f"Gemini={routing_decision.use_context}, "
+                f"GPT4o={routing_decision.use_response}, "
+                f"Claude={routing_decision.use_review}")
     
     # PASO 2: Process query through Raziel's logic con configuración del router
     try:
         result = raziel_logic.process(
             query.message,
-            skip_gemini=not routing_decision.use_gemini,
-            skip_gpt4o=not routing_decision.use_gpt4o,
-            skip_claude=not routing_decision.use_claude
+            skip_context=not routing_decision.use_context,
+            skip_response=not routing_decision.use_response,
+            skip_review=not routing_decision.use_review
         )
         
         if routing_decision.tier == "free":
             tier_used = f"Free ({routing_decision.complexity.value})"
         else:
             models_used = []
-            if routing_decision.use_gpt4o:
+            if routing_decision.use_response:
                 models_used.append("Response")
-            if routing_decision.use_claude:
+            if routing_decision.use_review:
                 models_used.append("Review")
-            if routing_decision.use_gemini:
+            if routing_decision.use_context:
                 models_used.append("Context")
             tier_used = f"Premium ({' + '.join(models_used)})"
 

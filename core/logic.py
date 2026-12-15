@@ -451,9 +451,9 @@ Do not repeat the answer. Do not comment on style."""
     def process(
         self,
         user_input: str,
-        skip_gemini: bool = False,
-        skip_gpt4o: bool = False,
-        skip_claude: bool = False
+        skip_context: bool = False,
+        skip_response: bool = False,
+        skip_review: bool = False
     ) -> Dict[str, Any]:
         """
         Process User Input Through the Complete Workflow
@@ -465,15 +465,15 @@ Do not repeat the answer. Do not comment on style."""
         
         Args:
             user_input (str): The user's message
-            skip_gemini (bool): Skip Gemini processing (for router optimization)
-            skip_gpt4o (bool): Skip GPT-4o processing (for router optimization)
-            skip_claude (bool): Skip Claude processing (for router optimization)
+            skip_context (bool): Skip the context stage (for router optimization)
+            skip_response (bool): Skip the response stage (for router optimization)
+            skip_review (bool): Skip the review stage (for router optimization)
             
         Returns:
             Dict[str, Any]: Complete response with all metadata
         """
         logger.info(f"Processing input: '{user_input[:50]}...'")
-        logger.info(f"Router config: Gemini={not skip_gemini}, GPT4o={not skip_gpt4o}, Claude={not skip_claude}")
+        logger.info(f"Router config: Gemini={not skip_context}, GPT4o={not skip_response}, Claude={not skip_review}")
         
         # Initialize state
         # "Every journey begins with a single state."
@@ -489,10 +489,10 @@ Do not repeat the answer. Do not comment on style."""
         
         # Apply router skip flags temporarily
         original_claude_available = self.claude_available
-        if skip_claude:
+        if skip_review:
             self.claude_available = False
-        self._skip_context = skip_gemini
-        self._skip_response = skip_gpt4o
+        self._skip_context = skip_context
+        self._skip_response = skip_response
         
         try:
             # Run through the workflow

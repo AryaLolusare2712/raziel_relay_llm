@@ -7,7 +7,7 @@ generation and review. A router decides which stages a query actually needs.
 
 > **Project status: early and under active refactor.** The core pipeline works,
 > but parts of the code still carry naming from an earlier experimental phase
-> (for example `sefer_context`, `use_gpt4o`, `use_claude`). See
+> (for example `sefer_context` and `claude_enhancement`). See
 > [Contributing](#contributing) and the open issues labelled
 > `good first issue`.
 
