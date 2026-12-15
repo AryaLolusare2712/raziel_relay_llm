@@ -93,6 +93,7 @@ def test_premium_runs_the_full_pipeline_even_for_simple_queries(local_server):
     assert result.status_code == 200, result.text
     assert calls == [{"skip_gemini": False, "skip_gpt4o": False, "skip_claude": False}]
     assert result.json()["tier_used"].startswith("Premium")
+    assert "cost_usd" not in result.json()
 
 
 def test_free_tier_keeps_router_decision(local_server):

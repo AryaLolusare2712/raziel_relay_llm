@@ -139,6 +139,7 @@ def test_authorized_query_preserves_pipeline(configured_server, monkeypatch):
                              json={"message": "offline request"})
         assert result.status_code == 200, result.text
         assert result.json()["response"] == "synthetic answer"
+        assert "cost_usd" not in result.json()
         assert calls == [("offline request", {
             "skip_gemini": True, "skip_gpt4o": False, "skip_claude": True,
         })]

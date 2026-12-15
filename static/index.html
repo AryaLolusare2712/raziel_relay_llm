@@ -479,7 +479,6 @@
                 if (response.ok) {
                     addMessage('raziel', data.response, 'Raziel', {
                         tier: data.tier_used,
-                        cost: data.cost_usd,
                         mandate: data.mandate_check,
                         timestamp: data.timestamp
                     });
@@ -558,8 +557,7 @@
             if (metadata) {
                 const details = document.createElement('div');
                 details.className = 'metadata';
-                details.textContent = 'Tier: ' + metadata.tier + ' | Cost: $'
-                    + metadata.cost.toFixed(4) + ' | Mandate: ' + metadata.mandate;
+                details.textContent = 'Tier: ' + metadata.tier + ' | Mandate: ' + metadata.mandate;
                 messageEl.appendChild(details);
             }
 

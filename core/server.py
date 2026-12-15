@@ -29,7 +29,6 @@ from pathlib import Path
 from .api_access import ApiAccess, csv_values
 from .logic import RazielLogic
 from .security import RazielSecurity
-from .economics import TokenEconomics
 from .router import IntelligentRouter, route_query
 
 # Configure logging
@@ -75,7 +74,6 @@ app.add_middleware(
 logger.info("Initializing Raziel Relay LLM components...")
 raziel_logic = RazielLogic()
 raziel_security = RazielSecurity()
-token_economics = TokenEconomics()
 intelligent_router = IntelligentRouter()
 
 # Load or generate RSA keys
@@ -102,7 +100,6 @@ class QueryResponse(BaseModel):
     mandate_check: str
     timestamp: str
     signature: str
-    cost_usd: float
     tier_used: str
     status: str
 
@@ -221,27 +218,18 @@ async def ask_raziel(query: QueryRequest):
             skip_claude=not routing_decision.use_claude
         )
         
-        # Calculate cost based on routing decision
         if routing_decision.tier == "free":
-            cost = 0.0  # Free tier
             tier_used = f"Free ({routing_decision.complexity.value})"
         else:
-            # Premium tier - calcular basado en modelos usados
-            cost = 0.0
             models_used = []
-            # All providers are free: cost stays at 0.0
             if routing_decision.use_gpt4o:
-                cost += 0.0  # etapa de respuesta: gratis
                 models_used.append("Response")
             if routing_decision.use_claude:
-                cost += 0.0  # etapa de revisión: gratis
                 models_used.append("Review")
             if routing_decision.use_gemini:
-                # etapa de contexto: gratis
                 models_used.append("Context")
-            
             tier_used = f"Premium ({' + '.join(models_used)})"
-        
+
         # Sign the response
         signature = raziel_security.sign_message(result["response"])
         
@@ -252,7 +240,7 @@ async def ask_raziel(query: QueryRequest):
             logger.error("Signature verification failed!")
             raise HTTPException(status_code=500, detail="Signature verification failed")
         
-        logger.info(f"Query processed successfully. Cost: ${cost:.4f}")
+        logger.info("Query processed successfully.")
         
         return QueryResponse(
             response=result["response"],
@@ -260,7 +248,6 @@ async def ask_raziel(query: QueryRequest):
             mandate_check=result["mandate_check"],
             timestamp=result["timestamp"],
             signature=signature[:100] + "...",  # Truncate for display
-            cost_usd=cost,
             tier_used=tier_used,
             status=result["status"]
         )

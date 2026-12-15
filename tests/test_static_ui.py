@@ -17,14 +17,12 @@ class StaticUITests(unittest.TestCase):
         security = ModuleType("core.security")
         security.RazielSecurity = Mock()
         security.RazielSecurity.return_value.load_keys.return_value = True
-        economics = ModuleType("core.economics")
-        economics.TokenEconomics = Mock()
         router = ModuleType("core.router")
         router.IntelligentRouter = Mock()
         router.route_query = Mock()
         self.modules = patch.dict(sys.modules, {
             "core.logic": logic, "core.security": security,
-            "core.economics": economics, "core.router": router,
+            "core.router": router,
         })
         self.modules.start()
         self.addCleanup(self.modules.stop)

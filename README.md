@@ -129,7 +129,7 @@ internal fields that are being renamed.
 ```
 adapters/   free_llm.py: provider configuration (Groq, OpenRouter, Gemini, Ollama)
 core/       server.py (FastAPI), logic.py (pipeline), router.py, security.py,
-            verification.py, wisdom.py, economics.py
+            verification.py, wisdom.py
 research/   wisdom_research.py: ArXiv / Scholar search + FAISS memory
 scripts/    helper scripts
 tests/      test scripts (being migrated to pytest)

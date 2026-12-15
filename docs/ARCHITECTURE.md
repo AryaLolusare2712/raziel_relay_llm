@@ -258,8 +258,7 @@ The router decides which stages a query *needs*. The tier is applied afterwards
 in `/ask` (`core/server.py`): with `tier: "premium"` the server turns the
 response and review stages on for every query, so Premium always runs the full
 pipeline (context, response and review), as the web UI describes. With
-`tier: "free"` the router's decision is used as is. All providers are free, so
-`cost_usd` is always `0.0`.
+`tier: "free"` the router's decision is used as is. All configured providers are free.
 
 ### Step 4: fallback (not wired in yet)
 
@@ -372,7 +371,7 @@ availability.
 ## Other modules
 
 These sit next to the pipeline but are not part of the `/ask` flow described
-above: `core/economics.py` (token and cost accounting), `core/verification.py`,
+above: `core/verification.py`,
 `core/wisdom.py`, and `research/wisdom_research.py` (optional ArXiv / Scholar
 search with FAISS memory).
 
@@ -384,4 +383,4 @@ search with FAISS memory).
 3. `RazielLogic.process()` runs the graph: context → response → review → check.
 4. The final text is signed and the signature is self-verified.
 5. The server returns `response`, `sefer_context`, `mandate_check`,
-   `timestamp`, a truncated `signature`, `cost_usd`, `tier_used` and `status`.
+   `timestamp`, a truncated `signature`, `tier_used` and `status`.
